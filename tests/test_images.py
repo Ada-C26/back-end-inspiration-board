@@ -328,3 +328,32 @@ def test_request_exceeds_maximum_size(client):
 
     mock_s3.upload_fileobj.assert_not_called()
 
+
+def test_upload_image_exceeds_pixel_limit(client):
+    test_client, mock_s3 = client
+
+    # Create an image slightly larger than 25 million pixels
+    large_image = Image.new(
+        "RGB",
+        (5001, 5000),
+        color="red"
+    )
+
+    image_bytes = io.BytesIO()
+    large_image.save(image_bytes, format="PNG")
+    image_bytes.seek(0)
+
+    response = test_client.post(
+        "/api/images/upload",
+        data={
+            "image": (image_bytes, "large-dimensions.png")
+        },
+        content_type="multipart/form-data"
+    )
+
+    assert response.status_code == 400
+    assert response.json["error"] == "Image dimensions are too large"
+
+    # Confirm the image was never uploaded to S3
+    mock_s3.upload_fileobj.assert_not_called()
+

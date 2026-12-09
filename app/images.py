@@ -17,6 +17,7 @@ images_bp = Blueprint('images', __name__)
 
 # Maximum upload size: 5 MB
 MAX_FILE_SIZE = 5 * 1024 * 1024
+MAX_IMAGE_PIXELS = 25_000_000
 
 # Supported image formats and their expected MIME types
 ALLOWED_FORMATS = {
@@ -54,6 +55,12 @@ def upload_image():
         # Verify actual image content
         with Image.open(BytesIO(image_data)) as img:
             image_format = img.format
+
+            # Check image dimensions
+            if img.width * img.height > MAX_IMAGE_PIXELS:
+                return jsonify({
+                    'error': 'Image dimensions are too large'
+                }), 400
 
             # Verify the image can be decoded
             img.verify()
