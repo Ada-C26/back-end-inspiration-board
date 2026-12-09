@@ -5,7 +5,7 @@ from app.storage import get_s3_client, S3_BUCKET_NAME
 
 images_bp = Blueprint('images', __name__)
 
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'}
 
 @images_bp.route('/images/upload', methods=['POST'])
 def upload_image():
