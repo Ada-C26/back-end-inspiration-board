@@ -29,6 +29,8 @@ def create_app(config=None):
     from app.card import Card
 
     # Register Blueprints
+    from app.images import images_bp
+    app.register_blueprint(images_bp, url_prefix='/api')
 
     CORS(app)
     return app
